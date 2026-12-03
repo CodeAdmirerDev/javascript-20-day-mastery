@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 13 Lab — Parallel vs Sequential async/await</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 13 Lab: Parallel vs. Sequential <code>async/await</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;">Running timing test...</pre>
+  <script>
+    const wait = (ms, val) => new Promise((r) => setTimeout(() => r(val), ms));
+    (async () => {
+      const t1 = performance.now();
+      await wait(300, "A");
+      await wait(300, "B");
+      const seqMs = Math.round(performance.now() - t1);
+
+      const t2 = performance.now();
+      await Promise.all([wait(300, "A"), wait(300, "B")]);
+      const parMs = Math.round(performance.now() - t2);
+
+      document.getElementById("out").textContent =
+        `Sequential: ~${seqMs}ms\nParallel (Promise.all): ~${parMs}ms (2x faster!)`;
+    })();
+  </script>
+</body>
+</html>

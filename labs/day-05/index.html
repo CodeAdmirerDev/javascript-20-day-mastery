@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 5 Lab — Array Methods &amp; toSorted</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 5 Lab: <code>map</code>, <code>filter</code>, <code>reduce</code> &amp; <code>toSorted</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const scores = [88, 45, 95, 72];
+    const passing = scores.filter((s) => s >= 70);
+    const sorted = scores.toSorted((a, b) => b - a); // non-mutating!
+    const avg = scores.reduce((a, b) => a + b, 0) / scores.length;
+
+    document.getElementById("out").textContent = [
+      `Original (unmutated): [${scores}]`,
+      `Passing (>=70): [${passing}]`,
+      `toSorted desc: [${sorted}]`,
+      `Average: ${avg}`
+    ].join("\n");
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 7 Lab — Safe DOM &amp; &lt;template&gt;</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 7 Lab: <code>textContent</code>, <code>DocumentFragment</code> &amp; <code>&lt;template&gt;</code></h1>
+  <ul id="list"></ul>
+  <template id="tpl"><li class="item"></li></template>
+  <script>
+    const items = ["Safe text", "<script>alert('XSS blocked!')<\/script>", "Fast fragment render"];
+    const frag = document.createDocumentFragment();
+    const tpl = document.getElementById("tpl");
+    items.forEach((txt) => {
+      const clone = tpl.content.cloneNode(true);
+      clone.querySelector(".item").textContent = txt;
+      frag.appendChild(clone);
+    });
+    document.getElementById("list").appendChild(frag);
+  </script>
+</body>
+</html>

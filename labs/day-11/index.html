@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 11 Lab — Event Loop</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 11 Lab: Call Stack, Microtasks &amp; Macrotasks</h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const out = document.getElementById("out");
+    const log = (m) => { out.textContent += m + "\n"; };
+
+    log("1. Synchronous start");
+    setTimeout(() => log("4. Macrotask (setTimeout 0ms)"), 0);
+    Promise.resolve().then(() => log("3. Microtask (Promise.then)"));
+    log("2. Synchronous end");
+  </script>
+</body>
+</html>

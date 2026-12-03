@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 19 Lab — Web Workers &amp; Intl</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 19 Lab: Web Worker Thread &amp; <code>Intl</code> Formatting</h1>
+  <button id="runBtn" type="button">Run Heavy Sum in Web Worker</button>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;margin-top:1rem;"></pre>
+  <script>
+    const workerSrc = `
+      self.onmessage = (e) => {
+        let sum = 0;
+        for (let i = 1; i <= e.data; i++) sum += i;
+        self.postMessage(sum);
+      };
+    `;
+    const workerUrl = URL.createObjectURL(new Blob([workerSrc], { type: "text/javascript" }));
+
+    document.getElementById("runBtn").addEventListener("click", () => {
+      const worker = new Worker(workerUrl);
+      worker.onmessage = (e) => {
+        const formatted = new Intl.NumberFormat("en-US").format(e.data);
+        const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" }).format(125000);
+        document.getElementById("out").textContent =
+          `Worker computed sum(1..50M): ${formatted}\nIntl Currency: ${currency}`;
+        worker.terminate();
+      };
+      worker.postMessage(50_000_000);
+    });
+  </script>
+</body>
+</html>

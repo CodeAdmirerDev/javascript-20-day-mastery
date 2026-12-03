@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 17 Lab — ES Modules &amp; Dynamic import()</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 17 Lab: ES Modules &amp; Dynamic <code>import()</code></h1>
+  <button id="loadBtn" type="button">Lazy-Load Module via Dynamic import()</button>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;margin-top:1rem;"></pre>
+  <script type="module">
+    // Using a Blob module URL so dynamic import() works even over file://
+    const modCode = `export const greet = (n) => "Hello from lazy ES Module, " + n + "!";`;
+    const blobUrl = URL.createObjectURL(new Blob([modCode], { type: "text/javascript" }));
+
+    document.getElementById("loadBtn").addEventListener("click", async () => {
+      const { greet } = await import(blobUrl);
+      document.getElementById("out").textContent = greet("Architect");
+    });
+  </script>
+</body>
+</html>

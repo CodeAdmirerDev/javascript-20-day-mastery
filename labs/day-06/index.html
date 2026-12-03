@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 6 Lab — Objects, groupBy &amp; structuredClone</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 6 Lab: Objects, <code>Object.groupBy</code> &amp; <code>structuredClone</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const original = { name: "Alice", address: { city: "Bengaluru" } };
+    const deep = structuredClone(original);
+    deep.address.city = "Hyderabad";
+
+    const staff = [
+      { name: "Alice", dept: "HR" },
+      { name: "Bob", dept: "IT" },
+      { name: "Cara", dept: "HR" }
+    ];
+    const grouped = Object.groupBy(staff, (s) => s.dept);
+
+    document.getElementById("out").textContent = [
+      `Original city (untouched): ${original.address.city}`,
+      `Deep clone city: ${deep.address.city}`,
+      `Grouped by dept: ${JSON.stringify(grouped, null, 2)}`
+    ].join("\n");
+  </script>
+</body>
+</html>

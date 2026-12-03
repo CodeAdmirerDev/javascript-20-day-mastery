@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 14 Lab — fetch &amp; AbortController</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 14 Lab: <code>fetch()</code>, <code>res.ok</code> &amp; <code>AbortSignal.timeout()</code></h1>
+  <button id="loadBtn" type="button">Fetch User (5s Timeout)</button>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;margin-top:1rem;"></pre>
+  <script>
+    document.getElementById("loadBtn").addEventListener("click", async () => {
+      const out = document.getElementById("out");
+      out.textContent = "Loading...";
+      try {
+        const res = await fetch("https://jsonplaceholder.typicode.com/users/1", {
+          signal: AbortSignal.timeout(5000)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const user = await res.json();
+        out.textContent = JSON.stringify({ name: user.name, email: user.email }, null, 2);
+      } catch (err) {
+        out.textContent = `Request failed: ${err.name} - ${err.message}`;
+      }
+    });
+  </script>
+</body>
+</html>

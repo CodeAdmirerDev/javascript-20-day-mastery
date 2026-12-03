@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 20 Capstone — Async Explorer &amp; Task Hub</title></head>
+<body style="font-family:system-ui;padding:2rem;max-width:720px;margin:auto;">
+  <h1>Day 20 Capstone: Async Explorer &amp; Persistent Task Hub</h1>
+
+  <section style="margin-bottom:1.5rem;">
+    <h2>1. Debounced Live User Filter (<code>fetch</code> + <code>AbortSignal</code>)</h2>
+    <input id="q" placeholder="Filter users by name..." style="padding:6px;width:260px;" />
+    <ul id="users"></ul>
+  </section>
+
+  <section>
+    <h2>2. XSS-Safe Persistent Tasks (<code>localStorage</code> + Event Delegation)</h2>
+    <input id="tInput" placeholder="Add task..." style="padding:6px;width:220px;" />
+    <button id="tAdd" type="button">Add</button>
+    <ul id="tList"></ul>
+  </section>
+
+  <script>
+    const debounce = (fn, ms) => { let id; return (...a) => { clearTimeout(id); id = setTimeout(() => fn(...a), ms); }; };
+
+    let allUsers = [];
+    (async () => {
+      try {
+        const res = await fetch("https://jsonplaceholder.typicode.com/users", { signal: AbortSignal.timeout(5000) });
+        if (!res.ok) throw new Error(res.status);
+        allUsers = await res.json();
+        renderUsers("");
+      } catch (e) {
+        document.getElementById("users").textContent = "Offline / API error: " + e.message;
+      }
+    })();
+
+    function renderUsers(query) {
+      const ul = document.getElementById("users");
+      ul.innerHTML = "";
+      allUsers
+        .filter((u) => u.name.toLowerCase().includes(query.toLowerCase()))
+        .slice(0, 5)
+        .forEach((u) => {
+          const li = document.createElement("li");
+          li.textContent = `${u.name} (${u.email})`;
+          ul.appendChild(li);
+        });
+    }
+    document.getElementById("q").addEventListener("input", debounce((e) => renderUsers(e.target.value), 250));
+
+    const KEY = "js_capstone_tasks";
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { tasks = []; }
+    const tList = document.getElementById("tList");
+
+    function renderTasks() {
+      tList.innerHTML = "";
+      tasks.forEach((t, i) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = t + " ";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.idx = i;
+        btn.textContent = "Done";
+        li.append(span, btn);
+        tList.appendChild(li);
+      });
+    }
+
+    document.getElementById("tAdd").addEventListener("click", () => {
+      const v = document.getElementById("tInput").value.trim();
+      if (!v) return;
+      tasks.push(v);
+      localStorage.setItem(KEY, JSON.stringify(tasks));
+      document.getElementById("tInput").value = "";
+      renderTasks();
+    });
+
+    tList.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-idx]");
+      if (!btn) return;
+      tasks.splice(Number(btn.dataset.idx), 1);
+      localStorage.setItem(KEY, JSON.stringify(tasks));
+      renderTasks();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>

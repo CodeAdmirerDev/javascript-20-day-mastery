@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 16 Lab — this, bind &amp; #private Classes</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 16 Lab: <code>this</code> Binding &amp; ES2022 <code>#private</code> Fields</h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    class Wallet {
+      #balance = 0;
+      constructor(owner) { this.owner = owner; }
+      deposit(amt) { if (amt > 0) this.#balance += amt; }
+      summary(currency) { return `${this.owner}: ${currency} ${this.#balance}`; }
+    }
+    const w = new Wallet("Alice");
+    w.deposit(500);
+    const detached = w.summary;
+    const bound = w.summary.bind(w);
+
+    document.getElementById("out").textContent = [
+      `Direct call: ${w.summary("USD")}`,
+      `call(): ${detached.call(w, "INR")}`,
+      `bind(): ${bound("EUR")}`
+    ].join("\n");
+  </script>
+</body>
+</html>

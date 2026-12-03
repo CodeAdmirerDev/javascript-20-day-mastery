@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 3 Lab — Control Flow &amp; Loops</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 3 Lab: <code>switch</code>, Ternary &amp; <code>for...of</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const tasks = [
+      { title: "Setup", done: true },
+      { title: "Dataverse", done: false },
+      { title: "StopHere", done: false }
+    ];
+    const log = [];
+    for (const t of tasks) {
+      if (t.title === "StopHere") break;
+      const badge = t.done ? "DONE" : "OPEN";
+      log.push(`${t.title}: [${badge}]`);
+    }
+    const status = "active";
+    let msg = "";
+    switch (status) {
+      case "active": msg = "In Progress"; break;
+      default: msg = "Unknown";
+    }
+    log.push(`Switch result: ${msg}`);
+    document.getElementById("out").textContent = log.join("\n");
+  </script>
+</body>
+</html>

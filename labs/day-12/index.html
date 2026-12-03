@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 12 Lab — Promise Combinators</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 12 Lab: <code>allSettled</code>, <code>race</code> &amp; <code>any</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const ok = (v, ms) => new Promise((r) => setTimeout(() => r(v), ms));
+    const fail = (e, ms) => new Promise((_, r) => setTimeout(() => r(new Error(e)), ms));
+
+    (async () => {
+      const settled = await Promise.allSettled([ok("A", 50), fail("B failed", 30)]);
+      const firstWin = await Promise.any([fail("Mirror 1 down", 20), ok("Mirror 2 OK", 60)]);
+      document.getElementById("out").textContent = [
+        "allSettled: " + JSON.stringify(settled.map((s) => s.status)),
+        "any (first success): " + firstWin
+      ].join("\n");
+    })();
+  </script>
+</body>
+</html>

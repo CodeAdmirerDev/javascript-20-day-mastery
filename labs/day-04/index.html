@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 4 Lab — Functions &amp; Arrow Functions</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 4 Lab: Arrow Functions, Rest Params &amp; Scope</h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const makeUser = (name = "Guest", ...roles) => ({ name, roles });
+    const sum = (...nums) => nums.reduce((a, b) => a + b, 0);
+
+    document.getElementById("out").textContent = [
+      "Default + Rest: " + JSON.stringify(makeUser("Alice", "Admin", "Architect")),
+      "Sum(10, 20, 30): " + sum(10, 20, 30)
+    ].join("\n");
+  </script>
+</body>
+</html>

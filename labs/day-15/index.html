@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 15 Lab — Closures &amp; Debounce</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 15 Lab: Closures &amp; Debounced Search</h1>
+  <input id="search" placeholder="Type fast to test 400ms debounce..." style="padding:8px;width:320px;" />
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;margin-top:1rem;"></pre>
+  <script>
+    function debounce(fn, delay) {
+      let timerId; // captured in closure!
+      return (...args) => {
+        clearTimeout(timerId);
+        timerId = setTimeout(() => fn(...args), delay);
+      };
+    }
+    let calls = 0;
+    const onSearch = debounce((q) => {
+      document.getElementById("out").textContent = `API Call #${++calls} for: "${q}"`;
+    }, 400);
+    document.getElementById("search").addEventListener("input", (e) => onSearch(e.target.value));
+  </script>
+</body>
+</html>

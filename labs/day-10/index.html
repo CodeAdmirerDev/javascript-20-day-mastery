@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 10 Lab — Custom Errors &amp; Safe Storage</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 10 Lab: <code>try/catch/finally</code> &amp; Safe <code>localStorage</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    class ValidationError extends Error {
+      constructor(msg, opts) { super(msg, opts); this.name = "ValidationError"; }
+    }
+    const log = [];
+    function safeRead(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key) ?? "null");
+      } catch (err) {
+        log.push(`Caught corrupted JSON: ${err.message}`);
+        return null;
+      } finally {
+        log.push("finally: cleanup complete");
+      }
+    }
+    localStorage.setItem("bad_json", "{broken");
+    safeRead("bad_json");
+    try { throw new ValidationError("Email required"); } catch (e) { log.push(`${e.name}: ${e.message}`); }
+    document.getElementById("out").textContent = log.join("\n");
+  </script>
+</body>
+</html>

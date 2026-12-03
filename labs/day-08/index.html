@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 8 Lab — Event Delegation</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 8 Lab: Event Delegation (<code>closest()</code>)</h1>
+  <button id="addItem" type="button">Add Dynamic Row</button>
+  <ul id="menu" style="margin-top:1rem;">
+    <li>Item 1 <button type="button" data-action="delete"><span>🗑️</span> Delete</button></li>
+    <li>Item 2 <button type="button" data-action="delete"><span>🗑️</span> Delete</button></li>
+  </ul>
+  <script>
+    const menu = document.getElementById("menu");
+    let n = 3;
+    document.getElementById("addItem").addEventListener("click", () => {
+      const li = document.createElement("li");
+      li.innerHTML = `Item ${n++} <button type="button" data-action="delete"><span>🗑️</span> Delete</button>`;
+      menu.appendChild(li);
+    });
+    menu.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action='delete']");
+      if (btn) btn.closest("li").remove();
+    });
+  </script>
+</body>
+</html>

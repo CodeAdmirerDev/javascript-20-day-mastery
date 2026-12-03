@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 2 Lab — ===, ?? &amp; ?.</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 2 Lab: Strict Equality, <code>??</code> &amp; <code>?.</code></h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const count = 0;
+    const user = { name: "Alice", profile: null };
+    const lines = [
+      `"5" == 5 -> ${"5" == 5} (loose coercion trap!)`,
+      `"5" === 5 -> ${"5" === 5} (strict equality)`,
+      `0 || 10 -> ${count || 10} (wrongly overwrites 0!)`,
+      `0 ?? 10 -> ${count ?? 10} (nullish coalescing preserves 0!)`,
+      `user?.profile?.email ?? "No email" -> ${user?.profile?.email ?? "No email"}`
+    ];
+    document.getElementById("out").textContent = lines.join("\n");
+  </script>
+</body>
+</html>

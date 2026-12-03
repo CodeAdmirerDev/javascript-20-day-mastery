@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><title>JS Day 9 Lab — Set, Map &amp; RegEx</title></head>
+<body style="font-family:system-ui;padding:2rem">
+  <h1>Day 9 Lab: <code>Set</code>, <code>Map</code> &amp; RegEx</h1>
+  <pre id="out" style="background:#f1f5f9;padding:1rem;border-radius:8px;"></pre>
+  <script>
+    const tags = ["js", "es6", "js", "dom", "es6"];
+    const unique = [...new Set(tags)];
+    const roleMap = new Map([[{ id: 1 }, "Architect"], [{ id: 2 }, "Lead"]]);
+    const validId = /^EMP-\d{4}$/.test("EMP-2048");
+
+    document.getElementById("out").textContent = [
+      `Deduplicated Set: [${unique}]`,
+      `Map size (object keys!): ${roleMap.size}`,
+      `Regex /^EMP-\\d{4}$/ on "EMP-2048": ${validId}`
+    ].join("\n");
+  </script>
+</body>
+</html>
