@@ -1,30 +1,70 @@
-# Day 10: Error Handling (`try/catch`, Custom Errors) & `localStorage`
+# Day 10: Handling Failures Gracefully — `try/catch/finally` & `localStorage`
 
-**Level:** Intermediate · **Estimated Time:** 60–90 mins
+**Level:** Intermediate · **Estimated Reading & Practice:** 60–90 mins  
+**Prerequisites:** [Day 9](./day-09.md)
 
-## 1. Concept Guide (From Scratch)
-- **`try / catch / finally`:** `finally` always runs (even if `try` returns or `catch` throws)—ideal for clearing loading spinners!
-- **Custom Error Classes:** Extend `Error` with `cause` (ES2022) for clean debugging:
-  ```js
-  class ValidationError extends Error {
-    constructor(message, options) {
-      super(message, options);
-      this.name = "ValidationError";
-    }
+---
+
+## 1. Why Programs Crash & How `try/catch/finally` Protects Users
+
+In real-world apps, things go wrong: a network drops, `localStorage` contains corrupted text, or a user submits invalid data. Without error handling, one unhandled `SyntaxError` freezes the entire page.
+
+- **`try { ... }`:** Put risky code here (like `JSON.parse()` or `fetch()`).
+- **`catch (err) { ... }`:** Runs *only* if something inside `try` throws an error—letting you show a friendly message instead of a blank screen.
+- **`finally { ... }`:** **Always runs** whether `try` succeeded or failed (even if `try` had a `return`!)—perfect for hiding a loading spinner!
+
+### Custom Error Classes & Safe `localStorage`
+Creating your own `ValidationError extends Error` lets `catch` tell the difference between a user typo and a server crash. And always wrap `localStorage` + `JSON.parse` in `try/catch` because private browsing or corrupted storage throws errors!
+
+### Syntax Example
+```javascript
+class ValidationError extends Error {
+  constructor(message, options) {
+    super(message, options);
+    this.name = "ValidationError";
   }
-  ```
-- **Safe `localStorage` Wrapper:** Always wrap `JSON.parse` and `localStorage.setItem` in `try/catch` (private browsing or full quota can throw!).
+}
 
-## 2. Common Beginner Mistakes
-1. **Swallowing errors with an empty `catch (e) {}`:** Always log or rethrow with context.
+function loadSavedData(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? "null");
+  } catch (err) {
+    console.warn("Corrupted storage, resetting:", err.message);
+    return null;
+  } finally {
+    console.log("Storage check finished.");
+  }
+}
+```
 
-## 3. Hands-On Practice
-> **Runnable Lab:** [`labs/day-10/index.html`](../labs/day-10/index.html) ([Lab Guide](../labs/day-10/README.md))
+---
 
-## 4. Quick Self-Check
-1. **Does `finally` run if `try` executes a `return` statement?** *Answer:* Yes, `finally` always executes before returning.
-2. **Why wrap `JSON.parse(localStorage.getItem(k))` in `try/catch`?** *Answer:* Corrupted/manually edited storage strings will throw `SyntaxError` and crash the app.
+## 2. Interactive Check: Predict the Output!
 
-## 5. Interview Q&A
-**Q:** *How do you design resilient client-side error handling for async operations and storage?*  
-> **Model Answer:** "Use `try/catch/finally` (resetting UI loading states in `finally`), throw typed custom `Error` subclasses with `{ cause: err }` to preserve stack context, and guard `JSON.parse`/`localStorage` calls against malformed data or quota errors."
+**Puzzle 1:** What does this function return?
+```javascript
+function test() {
+  try { return "from try"; }
+  finally { console.log("finally ran!"); }
+}
+```
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
+
+It logs `"finally ran!"` **first**, and then returns `"from try"`. `finally` always executes before the function exits.
+
+</details>
+
+---
+
+## 3. Next Step: Hands-On Lab
+
+Test `ValidationError`, corrupted JSON recovery, and `finally` in:  
+→ **[Lab 10: Error Handling & Safe Storage](../labs/day-10/README.md)** ([Open `index.html`](../labs/day-10/index.html))
+
+---
+
+## 4. Interview Q&A
+
+**Q:** *How do you design resilient client-side error handling for storage and async UI?*  
+> **Model Answer:** "Wrap risky operations (`JSON.parse`, `localStorage`, `fetch`) in `try/catch/finally`, reset UI loading spinners inside `finally`, and throw typed custom `Error` subclasses with `{ cause: err }` so callers can distinguish validation errors from network/system failures."

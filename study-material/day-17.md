@@ -1,27 +1,45 @@
-# Day 17: ES Modules (`import`/`export`, Dynamic `import()`)
+# Day 17: Organizing Large Apps — ES Modules (`import`/`export`, Dynamic `import()`)
 
-**Level:** Expert · **Estimated Time:** 60–90 mins
+**Level:** Expert · **Estimated Reading & Practice:** 60–90 mins  
+**Prerequisites:** [Day 16](./day-16.md)
 
-## 1. Concept Guide (From Scratch)
-ES Modules (ESM) are the official JavaScript module standard in both browsers (`<script type="module">`) and Node.js:
-- **Named Exports (Zero-to-many per file):** `export const PI = 3.14;` → `import { PI } from "./math.js";`
+---
+
+## 1. Why Modules Exist (Splitting Code Cleanly)
+
+Imagine putting 10,000 lines of JavaScript into one `<script>` file—variables collide globally and it's impossible to maintain. **ES Modules (ESM)** let you split code into focused files (`math.js`, `api.js`, `ui.js`) where **nothing is global unless explicitly exported**:
+
+- **Named Export (Many per file):** `export const TAX = 0.18;` → `import { TAX } from "./math.js";`
 - **Default Export (At most 1 per file):** `export default class Logger {}` → `import Logger from "./logger.js";`
-- **Dynamic `import()` (Code Splitting / Lazy Loading):** Returns a Promise—load heavy modules *only* when the user clicks a button:
-  ```js
+- **Dynamic `import()` (Lazy Loading):** Instead of downloading a heavy PDF/Chart library upfront on page load, load it *only* when the user clicks "Show Chart":
+  ```javascript
   const { renderChart } = await import("./chart.js");
   ```
-- **ESM Rules:** Always runs in **Strict Mode**, has its own **Module Scope** (no global `window` pollution), and supports **Top-Level `await`**.
 
-## 2. Common Beginner Mistakes
-1. **Opening `<script type="module">` via `file://` directly:** Browsers enforce CORS on ES Modules—serve via VS Code *Live Server* or `npx serve` (or use `import()`/`Blob` in single-file demos).
+> **Note:** Browsers block `<script type="module">` over `file://` for security (CORS). Always use VS Code *Live Server* or `npx serve` for multi-file modules!
 
-## 3. Hands-On Practice
-> **Runnable Lab:** [`labs/day-17/index.html`](../labs/day-17/index.html) ([Lab Guide](../labs/day-17/README.md))
+---
 
-## 4. Quick Self-Check
-1. **What is the difference between Named Exports and Default Exports?** *Answer:* Named exports must match exported names (use `{}`), and a module can have many; a Default export has at most 1 per module and can be imported with any local name.
-2. **What does dynamic `import("./mod.js")` return?** *Answer:* A `Promise` resolving to the module namespace object.
+## 2. Interactive Check: Predict the Output!
 
-## 5. Interview Q&A
-**Q:** *How do ES Modules (`import`/`export`) enable Tree Shaking compared to CommonJS (`require`)?*  
-> **Model Answer:** "ESM `import`/`export` declarations are static at parse time, allowing bundlers like Vite/Rollup/Webpack to analyze the exact dependency graph and eliminate unused exports (dead code). CommonJS `require()` is dynamic at runtime, making static tree shaking unreliable."
+**Puzzle 1:** Can two separate ES Module files both declare `const count = 1;` at the top level without colliding?
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
+
+**Yes!** Every ES Module has its own isolated **Module Scope** (unlike classic `<script>` tags which share the global `window` scope).
+
+</details>
+
+---
+
+## 3. Next Step: Hands-On Lab
+
+Test lazy-loading a module with dynamic `import()` in:  
+→ **[Lab 17: ES Modules & Dynamic `import()`](../labs/day-17/README.md)** ([Open `index.html`](../labs/day-17/index.html))
+
+---
+
+## 4. Interview Q&A
+
+**Q:** *How do ES Modules enable Tree Shaking compared to CommonJS (`require`)?*  
+> **Model Answer:** "ESM `import`/`export` statements are static at parse time, allowing bundlers like Vite and Rollup to trace exact dependencies and strip unused exports (dead code). CommonJS `require()` is dynamic at runtime, making static dead-code elimination unreliable."

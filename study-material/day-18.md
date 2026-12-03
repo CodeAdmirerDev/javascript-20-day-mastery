@@ -1,28 +1,51 @@
-# Day 18: Generators (`yield`), `Symbol` & `Proxy` / `Reflect`
+# Day 18: Meta-Programming & Lazy Streams — Generators, `Symbol` & `Proxy`
 
-**Level:** Expert · **Estimated Time:** 60–90 mins
+**Level:** Expert · **Estimated Reading & Practice:** 60–90 mins  
+**Prerequisites:** [Day 17](./day-17.md)
 
-## 1. Concept Guide (From Scratch)
-- **Generators (`function*`):** Pausable functions that `yield` values lazily on demand—ideal for infinite ID sequences or paginated streams!
-  ```js
-  function* idGen(prefix = "ID") {
-    let i = 1;
-    while (true) yield `${prefix}-${i++}`;
+---
+
+## 1. Plain-English Intuition for 3 Expert Features
+
+1. **Generators (`function*` + `yield`):**  
+   A normal function runs from start to finish. A **Generator** can **pause** at `yield`, hand out one value, and wait until you call `.next()` for the next value! Think of a ticket dispenser (`ONB-001`, `ONB-002`, ...) that can generate infinite IDs using almost zero memory.
+2. **`Symbol`:**  
+   A guaranteed-unique key (`Symbol("id")`) that never collides with string property names—even if two libraries add metadata to the same object.
+3. **`Proxy` & `Reflect`:**  
+   Think of a **security guard** standing in front of an object. Every time code tries to read (`get`) or write (`set`) a property, the `Proxy` intercepts it first—letting you validate values, log changes, or trigger UI updates automatically (this is how Vue 3's reactivity works!).
+
+### Syntax Example
+```javascript
+const config = new Proxy({ retries: 3 }, {
+  set(target, prop, value, receiver) {
+    if (prop === "retries" && value < 0) throw new TypeError("Must be >= 0");
+    return Reflect.set(target, prop, value, receiver);
   }
-  ```
-- **`Symbol`:** Guaranteed unique primitive keys (`Symbol("id")`), plus well-known symbols like `[Symbol.iterator]` to make custom objects work with `for...of` and `...spread`.
-- **`Proxy` & `Reflect`:** Intercept object reads (`get`), writes (`set`), and validation—the engine behind Vue 3 reactivity and MobX!
+});
+```
 
-## 2. Common Beginner Mistakes
-1. **Mutating target directly inside a `Proxy` trap instead of `Reflect.set(target, prop, value, receiver)`:** Using `Reflect` preserves proper `this` binding on getters/setters.
+---
 
-## 3. Hands-On Practice
-> **Runnable Lab:** [`labs/day-18/index.html`](../labs/day-18/index.html) ([Lab Guide](../labs/day-18/README.md))
+## 2. Interactive Check: Predict the Output!
 
-## 4. Quick Self-Check
-1. **What does calling a generator function `idGen()` return initially?** *Answer:* A paused Generator iterator object (body doesn't run until `.next()` is called).
-2. **Why pair `Proxy` traps with `Reflect`?** *Answer:* `Reflect` forwards the default operation cleanly with proper `receiver` (`this`) binding.
+**Puzzle 1:** When you call `const g = idGen();` (where `idGen` is a `function*`), does the code inside `idGen` run immediately?
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
 
-## 5. Interview Q&A
-**Q:** *Give a real-world use case for JavaScript `Proxy` and `Generator` functions.*  
-> **Model Answer:** "`Proxy` powers reactive state tracking (Vue 3), schema validation, and mocking/logging layers by intercepting `get`/`set`. Generators (`function*` / `async function*`) power lazy pagination streams and Redux-Saga effect orchestration without loading all items into memory."
+**No!** Calling a generator function only returns a paused iterator object. The body executes up to the first `yield` only when you call `g.next()`.
+
+</details>
+
+---
+
+## 3. Next Step: Hands-On Lab
+
+Test a lazy `ONB-001` Generator and a validating `Proxy` in:  
+→ **[Lab 18: Generators & `Proxy / Reflect`](../labs/day-18/README.md)** ([Open `index.html`](../labs/day-18/index.html))
+
+---
+
+## 4. Interview Q&A
+
+**Q:** *Give a real-world use case for `Proxy` and Generator functions in modern JS.*  
+> **Model Answer:** "`Proxy` + `Reflect` powers reactive state frameworks (Vue 3), runtime schema validation, and API mocking by intercepting property reads/writes. Generators (`function*` / `async function*`) power lazy pagination streams and cancellable async workflows without buffering entire datasets in memory."

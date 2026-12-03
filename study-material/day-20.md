@@ -1,23 +1,42 @@
-# Day 20: Security (XSS, Prototype Pollution) & Async Dashboard Capstone
+# Day 20: Production Security (XSS, Prototype Pollution) & Async Dashboard Capstone
 
-**Level:** Expert · **Estimated Time:** 90 mins
+**Level:** Expert · **Estimated Reading & Practice:** 90 mins  
+**Prerequisites:** [Days 1–19](./day-01.md) completed
 
-## 1. Concept Guide (Production JS Security & Architecture)
-- **Cross-Site Scripting (XSS) Prevention:**
-  - Never pass untrusted strings to `innerHTML`, `eval()`, or `new Function()`. Use `textContent` and `URL` validation (`url.protocol === "https:"`).
-- **Prototype Pollution Prevention:**
-  - Never merge untrusted JSON blindly into `{}` if keys could be `"__proto__"` or `"constructor"`. Use `Object.hasOwn(obj, key)` (ES2022) or `Map` / `Object.create(null)`.
-- **Clean Architecture:** Separate **API/State logic** from **DOM rendering**, use `AbortController` + `try/catch/finally`, and debounce user search inputs.
+---
 
-## 2. Day 20 Capstone: Async API Explorer & Persistent Task Hub
-> **Runnable Lab:** [`labs/day-20/index.html`](../labs/day-20/index.html) ([Lab Guide](../labs/day-20/README.md))
+## 1. Security Habits That Separate Senior Engineers
 
-Combines all 20 days: Debounced search, `fetch()` + `AbortSignal.timeout()`, `Promise.allSettled`, `Object.groupBy`/`Map`, Event Delegation, `localStorage` persistence, `Intl.DateTimeFormat`, and XSS-safe `textContent` rendering!
+1. **Prevent Cross-Site Scripting (XSS):**
+   - Never pass untrusted input into `innerHTML`, `eval()`, or `new Function()`.
+   - Always render text via **`textContent`**, validate URLs (`new URL(u).protocol === "https:"`), and enforce a strict Content Security Policy (CSP).
+2. **Prevent Prototype Pollution:**
+   - If an attacker sends JSON `{"__proto__": {"isAdmin": true}}` and you blindly merge it into a `{}` object, every object in your app could inherit `isAdmin: true`!
+   - Guard merges against `"__proto__"`, `"constructor"`, `"prototype"`, use **`Object.hasOwn(obj, key)`** (ES2022), or store dynamic keys in a **`Map`**.
+3. **Protect Auth Tokens:** Never store sensitive session JWTs in `localStorage` if XSS is possible—prefer `HttpOnly; Secure; SameSite` cookies.
 
-## 3. Quick Self-Check
-1. **What ES2022 method safely checks own properties without prototype lookup?** *Answer:* `Object.hasOwn(obj, key)`.
-2. **Why is `eval(userInput)` dangerous?** *Answer:* Executes arbitrary attacker JavaScript with full page/cookie access.
+---
+
+## 2. Interactive Check: Predict the Output!
+
+**Puzzle 1:** Why is `Object.hasOwn(user, key)` safer than `key in user` when checking properties?
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
+
+`key in user` walks up the prototype chain (so `"toString" in user` is `true`!). `Object.hasOwn(user, key)` checks **only** properties directly on `user` itself.
+
+</details>
+
+---
+
+## 3. Day 20 Capstone Project
+
+Put all 20 days together in the final interactive app (`fetch` + `AbortSignal.timeout()`, debounced search, `localStorage`, Event Delegation, and XSS-safe `textContent` rendering):  
+→ **[Lab 20 (Capstone): Async Explorer & Persistent Task Hub](../labs/day-20/README.md)** ([Open `index.html`](../labs/day-20/index.html))
+
+---
 
 ## 4. Final Interview Q&A
+
 **Q:** *What are the top 3 JavaScript security vulnerabilities in browser apps, and how do you prevent each?*  
-> **Model Answer:** "1) **XSS:** Prevent with `textContent` instead of `innerHTML`, strict Content Security Policy (CSP), and sanitizing URLs. 2) **Token Theft in `localStorage`:** Store session tokens in `HttpOnly; Secure; SameSite` cookies instead. 3) **Prototype Pollution:** Guard recursive merges against `__proto__`/`constructor` keys and use `Object.hasOwn()` or `Map`."
+> **Model Answer:** "1) **XSS:** Prevent with `textContent` instead of `innerHTML`, strict CSP headers, and URL protocol validation. 2) **Token Theft in `localStorage`:** Use `HttpOnly; Secure; SameSite` cookies for session auth. 3) **Prototype Pollution:** Reject `__proto__`/`constructor` keys during object merges and use `Object.hasOwn()` or `Map`."

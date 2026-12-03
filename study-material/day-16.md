@@ -1,33 +1,59 @@
-# Day 16: `this` (`call`/`apply`/`bind`), Prototypes & `#private` Classes
+# Day 16: Object-Oriented JS — `this`, Prototypes & `#private` Classes
 
-**Level:** Expert · **Estimated Time:** 60–90 mins
+**Level:** Expert · **Estimated Reading & Practice:** 60–90 mins  
+**Prerequisites:** [Day 15](./day-15.md)
 
-## 1. Concept Guide (From Scratch)
-- **How `this` is Determined (Call-Site Rules):**
-  1. `new Fn()` → newly created object
-  2. `fn.call(obj, a)` / `fn.apply(obj, [a])` / `fn.bind(obj)` → explicitly bound `obj`
-  3. `obj.method()` → `obj`
-  4. Standalone `fn()` → `undefined` in Strict Mode / ES Modules (`window` in sloppy mode)
-  5. Arrow `() => {}` → **lexical `this`** from enclosing scope (ignores `call`/`bind`!).
-- **Modern ES2022 Classes with `#private` Fields:**
-  ```js
-  class BankAccount {
-    #balance = 0; // Truly private at runtime!
-    deposit(amount) { if (amount > 0) this.#balance += amount; }
-    get balance() { return this.#balance; }
-  }
-  ```
+---
 
-## 2. Common Beginner Mistakes
-1. **Passing an object method as a callback (`btn.addEventListener("click", user.greet)`):** Loses `this`! Use `.bind(user)` or an arrow wrapper `() => user.greet()`.
+## 1. What is `this` & Why Does It Confuse Developers?
 
-## 3. Hands-On Practice
-> **Runnable Lab:** [`labs/day-16/index.html`](../labs/day-16/index.html) ([Lab Guide](../labs/day-16/README.md))
+In English, *"this"* depends on who is speaking. In JavaScript, **`this` depends on HOW a function is called** (not where it was written—except for arrow functions!):
 
-## 4. Quick Self-Check
-1. **What is the difference between `.call()`, `.apply()`, and `.bind()`?** *Answer:* `call` invokes immediately with comma-separated args; `apply` invokes immediately with an array of args; `bind` returns a new permanently bound function.
-2. **Can external code read `#balance` on an ES2022 class?** *Answer:* No—`#` private fields throw a `SyntaxError` if accessed outside the class.
+1. **`user.greet()`** → `this` is `user` (the object before the dot).
+2. **Detached `const fn = user.greet; fn()`** → `this` becomes `undefined` in Strict Mode / ES Modules!
+3. **Explicit Binding (`call`, `apply`, `bind`):**
+   - `fn.call(user, arg1)` → calls `fn` immediately with `this = user`.
+   - `fn.apply(user, [arg1])` → same, with an array of args.
+   - `const bound = fn.bind(user)` → returns a **new function** permanently locked to `user`.
+4. **Arrow Function (`=>`):** Ignores all of the above and inherits `this` from its surrounding scope!
+
+---
+
+## 2. Prototypes & Modern ES2022 `#private` Classes
+
+JavaScript uses **Prototypes** (objects linking to parent prototype objects) for inheritance. ES6 `class` is a clean syntax over prototypes—and ES2022 added **true `#private` fields** that cannot be hacked or read outside the class!
+
+```javascript
+class Wallet {
+  #balance = 0; // Truly private at runtime!
+  constructor(owner) { this.owner = owner; }
+  deposit(amt) { if (amt > 0) this.#balance += amt; }
+  get balance() { return this.#balance; }
+}
+```
+
+---
+
+## 3. Interactive Check: Predict the Output!
+
+**Puzzle 1:** What happens if you run `const w = new Wallet("Alice"); console.log(w.#balance);` outside the class?
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
+
+JavaScript throws a **`SyntaxError: Private field '#balance' must be declared in an enclosing class`**! Unlike old `_balance` naming conventions, `#` enforces privacy at the engine level.
+
+</details>
+
+---
+
+## 4. Next Step: Hands-On Lab
+
+Practice `.call()`, `.bind()`, and `#private` fields in:  
+→ **[Lab 16: `this` Binding & `#private` Classes](../labs/day-16/README.md)** ([Open `index.html`](../labs/day-16/index.html))
+
+---
 
 ## 5. Interview Q&A
+
 **Q:** *How does JavaScript's Prototype Chain work under the hood of ES6 `class` syntax?*  
-> **Model Answer:** "ES6 `class` is syntax over prototypal inheritance. Methods on a class live on `ClassName.prototype`, and each instance's internal `[[Prototype]]` links to it—so property lookups walk up the chain to `Parent.prototype` and `Object.prototype`."
+> **Model Answer:** "ES6 `class` is syntactic sugar over prototypal inheritance. Methods defined on a class live on `ClassName.prototype`, and each instance's internal `[[Prototype]]` links to it—so property lookups walk up the chain (`instance → Child.prototype → Parent.prototype → Object.prototype`)."

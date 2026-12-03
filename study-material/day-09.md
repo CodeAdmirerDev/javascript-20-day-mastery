@@ -1,24 +1,52 @@
-# Day 9: RegEx, `Set`, `Map`, `WeakMap` & `JSON`
+# Day 9: Smarter Data Structures — `Set`, `Map`, `WeakMap` & RegEx
 
-**Level:** Intermediate · **Estimated Time:** 60–90 mins
+**Level:** Intermediate · **Estimated Reading & Practice:** 60–90 mins  
+**Prerequisites:** [Day 8](./day-08.md)
 
-## 1. Concept Guide (From Scratch)
-- **`Set`:** Unique values only (`const unique = [...new Set(arr)];`) with $O(1)$ `.has()`.
-- **`Map`:** Key-value store where **keys can be any type** (objects, functions, numbers), preserves insertion order, and has `.size`.
-- **`WeakMap` / `WeakSet`:** Keys must be objects and are **garbage-collected** automatically when no other reference exists (prevents memory leaks for metadata caches!).
-- **RegEx:** `/^EMP-\d{4}$/.test("EMP-1042")` and named capture groups `/(?<year>\d{4})/`.
-- **`JSON.stringify(obj, null, 2)` & `JSON.parse(str)`:** Always wrap `JSON.parse` in `try/catch`!
+---
 
-## 2. Common Beginner Mistakes
-1. **Using `new Array` deduplication with `.includes()` in a loop ($O(n^2)$):** Use `new Set(arr)` ($O(n)$).
+## 1. Why Plain Arrays & `{}` Objects Aren't Always Enough
 
-## 3. Hands-On Practice
-> **Runnable Lab:** [`labs/day-09/index.html`](../labs/day-09/index.html) ([Lab Guide](../labs/day-09/README.md))
+JavaScript gives you specialized built-in collections that are faster and safer for specific jobs:
+- **`Set` (Unique Values Only):** Like an Array that automatically rejects duplicates! Checking `mySet.has(x)` is instant ($O(1)$), whereas `myArray.includes(x)` scans item by item.
+- **`Map` (Supercharged Key-Value Store):** Unlike plain `{}` objects (where keys must be strings/symbols), a `Map` lets you use **any value** as a key (objects, DOM elements, numbers), preserves insertion order, and has a clean `.size` property.
+- **`WeakMap` (Memory-Safe Cache):** Holds object keys *weakly*—if a DOM element or object is removed elsewhere, JavaScript's Garbage Collector automatically cleans up its `WeakMap` entry so you never leak memory!
+- **RegEx (Pattern Matching):** A compact language for validating formats like Employee IDs (`/^EMP-\d{4}$/.test("EMP-1042")`).
 
-## 4. Quick Self-Check
-1. **How do you deduplicate an array of numbers in one line?** *Answer:* `[...new Set(nums)]`.
-2. **When should you use a `WeakMap` instead of a `Map`?** *Answer:* When caching metadata on DOM nodes or objects so they can be garbage-collected when removed.
+### Syntax Example
+```javascript
+// Deduplicate an array in 1 line:
+const uniqueTags = [...new Set(["js", "es6", "js", "dom"])]; // ["js", "es6", "dom"]
+
+// Map with object keys:
+const permissions = new Map();
+const alice = { name: "Alice" };
+permissions.set(alice, "Admin");
+console.log(permissions.get(alice), permissions.size); // "Admin", 1
+```
+
+---
+
+## 2. Interactive Check: Predict the Output!
+
+**Puzzle 1:** What is `new Set([1, 2, 2, 3, "3"]).size`?
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
+
+**`4`**! `Set` uses strict equality (`SameValueZero`), so `3` (number) and `"3"` (string) are treated as distinct values (`1, 2, 3, "3"`).
+
+</details>
+
+---
+
+## 3. Next Step: Hands-On Lab
+
+Practice `Set`, `Map`, and RegEx validation in:  
+→ **[Lab 9: `Set`, `Map` & RegEx](../labs/day-09/README.md)** ([Open `index.html`](../labs/day-09/index.html))
+
+---
 
 ## 5. Interview Q&A
-**Q:** *When would you choose `Map` over a plain JavaScript `{}` object?*  
-> **Model Answer:** "Use `Map` when keys aren't strings (objects/DOM elements), when keys come from untrusted input (no prototype collision like `__proto__`), when frequent additions/deletions occur, or when you need `.size` directly."
+
+**Q:** *When should you choose a `Map` over a plain `{}` object?*  
+> **Model Answer:** "Use `Map` when keys aren't strings (e.g., object/DOM keys), when keys come from untrusted user input (avoiding `__proto__` prototype collisions), when you frequently add/delete keys, or when you need `.size` directly."
