@@ -1,27 +1,59 @@
-# Day 5: Arrays & Essential Methods (`map`, `filter`, `reduce`, `find`, `toSorted`)
+# Day 5: Working with Lists — Arrays & Functional Methods
 
-**Level:** Basic · **Estimated Time:** 60–90 mins
+**Level:** Basic · **Estimated Reading & Practice:** 60–90 mins  
+**Prerequisites:** [Day 4](./day-04.md)
 
-## 1. Concept Guide (From Scratch)
-Master these non-mutating Array methods (essential for React & modern JS):
-- **`.map(fn)`:** Transforms every item → returns a **new array** of the same length.
-- **`.filter(fn)`:** Keeps items matching a predicate → returns a **new array**.
-- **`.find(fn)` / `.findLast(fn)`:** Returns the first (or last) matching item (or `undefined`).
-- **`.some(fn)` / `.every(fn)`:** Returns boolean (`true` if any / all match).
-- **`.reduce((acc, item) => ..., init)`:** Aggregates an array into a single number, object, or map.
-- **ES2023 Immutable Methods:** **`.toSorted()`**, **`.toReversed()`**, **`.toSpliced()`** return a new array without mutating the original! *(Whereas `.sort()` mutates in place!)*
+---
 
-## 2. Common Beginner Mistakes
-1. **Calling `nums.sort()` without a comparator:** `[10, 2, 1].sort()` sorts **alphabetically** → `[1, 10, 2]`! Always write `nums.toSorted((a, b) => a - b)`.
-2. **Mutating React/state arrays with `.push()` or `.sort()`:** Use `[...arr, item]` and `.toSorted()`.
+## 1. What is an Array & Why Avoid Mutating It?
 
-## 3. Hands-On Practice
-> **Runnable Lab:** [`labs/day-05/index.html`](../labs/day-05/index.html) ([Lab Guide](../labs/day-05/README.md))
+An **Array** is an ordered list of items (`[88, 45, 95, 72]`). In modern JavaScript (especially React and state management), **mutating** (changing) an array directly with `.push()` or `.sort()` causes subtle UI bugs because other parts of your code may still hold a reference to that same array.
 
-## 4. Quick Self-Check
-1. **What does `[10, 2, 1].toSorted()` return without a compare function?** *Answer:* `[1, 10, 2]` (string UTF-16 order!).
-2. **Which method returns a new array without mutating: `.sort()` or `.toSorted()`?** *Answer:* `.toSorted()`.
+Instead, modern JS favors **non-mutating (immutable) methods** that return a **brand-new array** and leave the original untouched:
 
-## 5. Interview Q&A
+### The 5 Essential Array Methods (Plain-English Mental Model)
+1. **`.map(fn)` — "Transform every item":** Takes 4 items → returns **4** transformed items (e.g., prices → formatted `"$10"` strings).
+2. **`.filter(fn)` — "Keep only matching items":** Takes 4 items → returns **only** the ones where `fn` returns `true`.
+3. **`.find(fn)` — "Get the first match":** Returns the single matching item (or `undefined`), not an array.
+4. **`.some(fn)` / `.every(fn)` — "Yes/No check":** Does *at least one* / *all* items match?
+5. **`.reduce((acc, item) => ..., startValue)` — "Boil down to 1 result":** Combines an entire array into a single sum, count, or grouped object.
+
+### The ES2023 Upgrade: `.toSorted()` vs. `.sort()`
+- `scores.sort()` **mutates** `scores` in place—and worse, `[10, 2, 1].sort()` sorts alphabetically (`[1, 10, 2]`)!
+- **`scores.toSorted((a, b) => a - b)`** returns a **new sorted array** cleanly without touching `scores`!
+
+### Syntax Example
+```javascript
+const scores = [88, 45, 95, 72];
+
+const passing = scores.filter((s) => s >= 70);           // [88, 95, 72]
+const curved  = passing.map((s) => s + 5);               // [93, 100, 77]
+const ranked  = scores.toSorted((a, b) => b - a);        // [95, 88, 72, 45]
+const total   = scores.reduce((sum, s) => sum + s, 0);   // 300
+```
+
+---
+
+## 2. Interactive Check: Predict the Output!
+
+**Puzzle 1:** What does `[10, 2, 1].toSorted()` return if you forget `(a, b) => a - b`?
+<details>
+<summary><strong>Click to reveal answer</strong></summary>
+
+`[1, 10, 2]`! Because by default `.sort()` / `.toSorted()` converts numbers to strings and compares them alphabetically (`"1" < "10" < "2"`). Always pass `(a, b) => a - b` for numbers.
+
+</details>
+
+---
+
+## 3. Next Step: Hands-On Lab
+
+Practice `filter`, `map`, `reduce`, and `toSorted` without mutating the original array in:  
+→ **[Lab 5: Arrays & Essential Methods](../labs/day-05/README.md)** ([Open `index.html`](../labs/day-05/index.html))
+
+---
+
+## 4. Interview Q&A
+
 **Q:** *When would you use `.reduce()` vs. chaining `.filter().map()`?*  
-> **Model Answer:** "`.filter().map()` is often more readable for simple two-step transforms. `.reduce()` shines when aggregating into a single value (sum, frequency map, grouped object) or when avoiding multiple passes over a huge array."
+> **Model Answer:** "`.filter().map()` is clearer for simple two-step list transformations. `.reduce()` is better when aggregating an array into a single value (like a total, frequency count, or lookup map) or when combining filter + transform in a single pass over large arrays."
